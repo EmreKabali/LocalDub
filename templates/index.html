@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ "Ses" if source == "audio" else "Video" }} Transkript</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-source="{{ source }}">
+  <main>
+    <header>
+      <span class="eyebrow">YEREL TRANSKRİPSİYON</span>
+      <h1>{{ "Ses kaydınızı" if source == "audio" else "Videonuzu" }} metne dönüştürün.</h1>
+      <p>Türkçe konuşmaları saniye saniye çıkarın. Dosyanız bilgisayarınızda kalır.</p>
+      <nav class="source-nav" aria-label="Transkript kaynağı">
+        <a href="/" {% if source == "video" %}aria-current="page"{% endif %}>Video transkripti</a>
+        <a href="/audio" {% if source == "audio" %}aria-current="page"{% endif %}>Ses transkripti</a>
+      </nav>
+    </header>
+    <section class="card" {% if source == "audio" %}hidden{% endif %}>
+      <h2>Referans ses</h2>
+      <p class="hint">3–10 saniyelik, tek kişinin konuştuğu temiz bir kayıt yükleyin. Kaydı kullanma izniniz olmalıdır. Ses VoiceStudio'da saklanır ve sonraki dublajlarda varsayılan olarak kullanılır.</p>
+      <form id="reference-form">
+        <label for="reference-audio">Ses dosyası</label>
+        <input id="reference-audio" name="audio" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.webm" required>
+        <label for="reference-text">Kayıtta söylenenler (isteğe bağlı)</label>
+        <input id="reference-text" name="text" type="text" placeholder="Kayıtta duyulan sözleri aynen yazın">
+        <button id="reference-submit" type="submit">Referans sesi kaydet</button>
+      </form>
+      <div id="reference-status" role="status" aria-live="polite"></div>
+    </section>
+    <section class="card" {% if source == "audio" %}hidden{% endif %}>
+      <h2>Metinden ses üret</h2>
+      <p class="hint">Kaydettiğiniz referans sesle yazdığınız metni seslendirin. Metin VoiceStudio'da işlenir.</p>
+      <form id="speech-form">
+        <label for="speech-text">Seslendirilecek metin</label>
+        <textarea id="speech-text" name="text" rows="6" maxlength="10000" required
+          placeholder="Seslendirilmesini istediğiniz metni yazın"></textarea>
+        <button id="speech-submit" type="submit" disabled>Ses dosyası oluştur</button>
+      </form>
+      <div id="speech-status" role="status" aria-live="polite"></div>
+      <div id="speech-result" hidden>
+        <audio id="speech-audio" controls></audio>
+        <a id="speech-download" class="download-link" download="seslendirme.wav">WAV indir</a>
+      </div>
+    </section>
+    <section class="card">
+      <form id="form">
+        <h2>1. Transkript oluştur</h2>
+        {% if source == "audio" %}
+        <label for="audio">MP3 veya WAV ses dosyası</label>
+        <input id="audio" name="audio" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+        {% else %}
+        <label for="video">MP4 video</label>
+        <input id="video" name="video" type="file" accept=".mp4,video/mp4" required>
+        {% endif %}
+        <label for="model">Konuşma modeli</label>
+        <select id="model" name="model">
+          <option value="tiny">Tiny — en hızlı, daha az doğru</option>
+          <option value="base">Base — hızlı</option>
+          <option value="small" selected>Small — daha doğru, daha yavaş</option>
+        </select>
+        <p class="hint">Model ilk kullanımda indirilir. İşlem süresi dosya uzunluğuna ve bilgisayarınıza bağlıdır.</p>
+        <button id="submit" type="submit">Transkripti oluştur</button>
+      </form>
+      <div id="status" role="status" aria-live="polite"></div>
+      <progress id="progress" max="100" value="0" hidden></progress>
+    </section>
+    <section id="results" class="card" hidden>
+      <div class="results-header">
+        <div><h2>Transkript</h2><p>Hatalı cümleleri düzenleyin veya metni silip kaydedin.</p></div>
+        <div class="actions">
+          <button type="button" class="secondary" id="transcript-save" disabled>Düzenlemeleri kaydet</button>
+          <button type="button" class="secondary" id="download-txt">TXT indir</button>
+          <button type="button" class="secondary" id="download-srt">SRT indir</button>
+        </div>
+      </div>
+      <div id="transcript-edit-status" role="status" aria-live="polite"></div>
+      <div id="transcript"></div>
+    </section>
+    <section id="translation-section" class="card" hidden>
+      <h2>2. Çevir</h2>
+      <p class="hint">Cümleler başlangıç ve bitiş zamanlarıyla çevrilir. İlk kullanımda çeviri modelleri indirilir.</p>
+      <form id="translation-form">
+        <label for="language">Hedef dil</label>
+        <select id="language" name="language">
+          <option value="en">İngilizce</option>
+          <option value="de">Almanca</option>
+          <option value="fr">Fransızca</option>
+          <option value="es">İspanyolca</option>
+        </select>
+        <button id="translate-submit" type="submit">Çeviriyi oluştur</button>
+      </form>
+      <div id="translation-status" role="status" aria-live="polite"></div>
+      <progress id="translation-progress" max="100" value="0" hidden></progress>
+      <div id="translation-results" hidden>
+        <div class="results-header translation-header">
+          <h2>Çeviri</h2>
+          <div class="actions">
+            <button type="button" class="secondary" id="translation-txt">TXT indir</button>
+            <button type="button" class="secondary" id="translation-srt">SRT indir</button>
+          </div>
+        </div>
+        <div id="translated-transcript"></div>
+      </div>
+    </section>
+    <section id="dub-section" class="card" hidden>
+      <h2>3. Video dublajı</h2>
+      <p class="hint">Seçilen ses VoiceStudio ile oluşturulur. Konuşma cümle zamanlarına uydurulur. Videoda yalnızca dublaj sesi bulunur; orijinal konuşma, müzik ve ortam sesi eklenmez. İşlem uzun sürebilir.</p>
+      <label for="voice-gender">Dublaj sesi</label>
+      <select id="voice-gender" required>
+        <option value="" disabled selected>Ses seçin</option>
+        <option value="reference" hidden disabled>Referans ses</option>
+        <option value="female">Kadın sesi</option>
+        <option value="male">Erkek sesi</option>
+      </select>
+      <label class="checkbox-label" for="dub-subtitles">
+        <input id="dub-subtitles" type="checkbox">
+        Çevrilen dilde altyazı ekle
+      </label>
+      <p class="hint">Seçilirse altyazılar Remotion ile videoya kalıcı olarak işlenir. Ek işlem süresi gerekir.</p>
+      <button id="dub-submit" type="button">Dublajlı videoyu oluştur</button>
+      <div id="dub-status" role="status" aria-live="polite"></div>
+      <progress id="dub-progress" max="100" value="0" hidden></progress>
+      <div id="dub-result" hidden>
+        <p>Video hazır.</p>
+        <a id="dub-download" class="download-link" download="dublaj.mp4">Dublajlı MP4 indir</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
