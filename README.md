@@ -1,5 +1,15 @@
 # LocalDub
 
+## Before and after
+
+**Before:** Original video with Turkish speech.
+
+https://github.com/user-attachments/assets/a1582f86-e152-4b39-b923-23acbb605b55
+
+**After:** The same video dubbed in German with LocalDub.
+
+https://github.com/user-attachments/assets/164cb4c3-f5dd-4dc4-8713-00a80123536b
+
 LocalDub turns Turkish speech in videos and audio files into text. It can also translate the text and create dubbed videos.
 
 **Your files are processed on your own computer.** LocalDub does not send your video, audio, or transcript to an online transcription or translation service. It needs internet access to install the software and download models the first time you use them.
